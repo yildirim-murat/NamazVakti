@@ -39,6 +39,12 @@ cat ~/Library/Logs/NamazVakti.log
 
 Konum adı (ör. "Fatih, İstanbul") ve şehir araması Apple'ın kendi servisleriyle yapılır; Aladhan'a istek sayılmaz.
 
+## Gizlilik
+
+- Konumunuz yalnızca vakit hesaplaması için **koordinat** (4 ondalık) olarak Aladhan'a gönderilir; ayda bir veya 10 km'den fazla yer değiştirdiğinizde.
+- Konum adı ve şehir araması Apple'ın coğrafi kodlama servisiyle yapılır.
+- Son konum, ayarlar ve vakit önbelleği yalnızca bu Mac'te saklanır (`UserDefaults`, `~/Library/Application Support/NamazVakti/`). Hiçbir analitik veya üçüncü taraf servis yoktur.
+
 ## Gereksinimler
 
 - macOS 14 (Sonoma) veya üstü

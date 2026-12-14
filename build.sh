@@ -40,6 +40,14 @@ EOF
 codesign --force --sign - "$APP"
 
 pkill -x "$APP_NAME" 2>/dev/null && sleep 1 || true
+
+# macOS bekleyen bildirimleri derlemeye (ad-hoc imzaya) bağlı tutar; yeni derleme eskisininkileri silemez.
+# Bu yüzden değiştirmeden önce eski derlemeye kendi bekleyen bildirimini sildiriyoruz.
+OLD_BIN="$DEST/Contents/MacOS/$APP_NAME"
+if [ -x "$OLD_BIN" ] && grep -q -a -- "--clear-notifications" "$OLD_BIN"; then
+    "$OLD_BIN" --clear-notifications || true
+fi
+
 mkdir -p "$HOME/Applications"
 rm -rf "$DEST"
 cp -R "$APP" "$DEST"

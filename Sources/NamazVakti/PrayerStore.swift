@@ -95,6 +95,7 @@ final class PrayerStore: ObservableObject {
     }
 
     private func minuteTick() {
+        reschedule()
         let key = Fmt.dayKey(.now, timeZone)
         guard key != lastDayKey else { return }
         lastDayKey = key
@@ -243,19 +244,15 @@ final class PrayerStore: ObservableObject {
     /// Tanılama modunda (--snapshot) bildirim zamanlanmaz.
     var schedulesNotifications = true
 
+    /// Sıradaki tek bildirimi zamanlar. Her dakika çağrılır; hedef değişmediyse hiçbir şey yapmaz.
     func reschedule() {
         guard schedulesNotifications else { return }
-        let now = Date.now
-        let upcoming = events().filter {
-            $0.date > now && $0.date < now.addingTimeInterval(36 * 3600) && settings.tracked.contains($0.prayer)
-        }
-        notifier.schedule(
-            upcoming,
-            minutesBefore: settings.notifyMinutes,
-            enabled: settings.notifyEnabled,
-            timeZone: timeZone,
-            place: placeName
-        )
+        let earliestFire = Date.now.addingTimeInterval(5)
+        let lead = Double(settings.notifyMinutes) * 60
+        let next = settings.notifyEnabled
+            ? events().first { settings.tracked.contains($0.prayer) && $0.date.addingTimeInterval(-lead) > earliestFire }
+            : nil
+        notifier.schedule(next: next, minutesBefore: settings.notifyMinutes, timeZone: timeZone, place: placeName)
     }
 
     func refreshNotificationStatus() async {

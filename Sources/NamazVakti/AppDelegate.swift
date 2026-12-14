@@ -19,6 +19,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             snapshot(to: URL(fileURLWithPath: args[i + 1]), dark: args.contains("--dark"))
             return
         }
+        if args.contains("--clear-notifications") {
+            Task {
+                await store.notifier.clearPending()
+                exit(0)
+            }
+            return
+        }
+        if args.contains("--list-notifications") {
+            Task {
+                await store.notifier.printAll()
+                exit(0)
+            }
+            return
+        }
         if args.contains("--test-notification") {
             Task {
                 await store.notifier.sendTest()
@@ -26,6 +40,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 exit(0)
             }
             return
+        }
+
+        // Tek kopya: uygulama zaten çalışıyorsa (ör. ikili dosya terminalden doğrudan çalıştırıldıysa) çık.
+        let me = ProcessInfo.processInfo.processIdentifier
+        let alreadyRunning = NSRunningApplication
+            .runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+            .contains { $0.processIdentifier != me }
+        if alreadyRunning {
+            FileHandle.standardError.write(Data("NamazVakti zaten çalışıyor.\n".utf8))
+            exit(0)
         }
 
         UNUserNotificationCenter.current().delegate = store.notifier

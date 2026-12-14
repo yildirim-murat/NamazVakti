@@ -100,11 +100,14 @@ Paneldeki ⚙︎ simgesinden:
 | Yedek şehir / ilçe | — | Örn. "Kadıköy, İstanbul" |
 | Oturum açılışında başlat | Kapalı | |
 
-Bildirimler macOS'a önümüzdeki 36 saat için önceden zamanlanır; uygulama meşgul ya da Mac uykudan yeni uyanmış olsa da zamanında gelir. Ayarlar, konum veya veri değiştiğinde yeniden zamanlanır.
+macOS'a her seferinde yalnızca **sıradaki tek bildirim** zamanlanır; o gelince bir sonraki zamanlanır. Ayarlar, konum veya veri değiştiğinde yeniden zamanlanır. Bildirim süresini bir vakit için bildirim geldikten sonra kısaltırsanız (ör. 15 → 10 dk) aynı vakit için yeni sürede bir bildirim daha gelir.
+
+macOS bekleyen bildirimleri uygulamanın derlemesine (ad-hoc imzasına) bağlı tutar: yeni bir derleme, eskisinin zamanladığı bildirimleri silemez. Bu yüzden `build.sh`, eski sürümü değiştirmeden önce ona kendi bekleyen bildirimini sildirir (`--clear-notifications`).
 
 ## Davranış
 
 - **Uygulama simgesine tıklama** (Finder/Launchpad): pencere açılmaz, menü çubuğundaki panel açılır.
+- **Tek kopya**: uygulama çalışırken ikili dosya terminalden doğrudan çalıştırılırsa ikinci bir kopya açılmaz ("NamazVakti zaten çalışıyor.").
 - **Oturum açılışında başlatıldığında** panel açılmadan sessizce başlar.
 - **Konum takibi**: Konum Servisleri'nin düşük enerjili "önemli konum değişikliği" izlemesi kullanılır; ayrıca Mac uykudan uyanınca konum bir kez yenilenir.
 
@@ -121,6 +124,12 @@ Bildirimin nasıl göründüğünü denemek için test bildirimi göndermek:
 
 ```bash
 ~/Applications/NamazVakti.app/Contents/MacOS/NamazVakti --test-notification
+```
+
+Teslim edilmiş ve bekleyen bildirimleri listelemek:
+
+```bash
+~/Applications/NamazVakti.app/Contents/MacOS/NamazVakti --list-notifications
 ```
 
 Paneli PNG olarak kaydetmek (konum/bildirim başlatmaz):

@@ -141,3 +141,9 @@ NamazVakti/
     ├── Views.swift             # SwiftUI panel ve ayarlar
     └── Helpers.swift           # günlük, tarih/saat biçimlendirme
 ```
+
+## Lisans
+
+[MIT](LICENSE) © 2026 Murat YILDIRIM
+
+Vakit verileri [Aladhan](https://aladhan.com/) API'sinden alınır. Bu proje Aladhan veya Diyanet İşleri Başkanlığı ile bağlantılı değildir.

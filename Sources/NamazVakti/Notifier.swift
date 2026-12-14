@@ -14,6 +14,20 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         await center.notificationSettings().authorizationStatus == .denied
     }
 
+    /// Görünümü denemek için: `NamazVakti --test-notification`
+    func sendTest() async {
+        let content = UNMutableNotificationContent()
+        content.title = "Namaz Vakti test bildirimi"
+        content.body = "Vakit bildirimleri bu şekilde görünür."
+        content.sound = .default
+        let request = UNNotificationRequest(
+            identifier: "test-\(Int(Date.now.timeIntervalSince1970))",
+            content: content,
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
+        )
+        try? await center.add(request)
+    }
+
     func schedule(_ events: [PrayerEvent], minutesBefore: Int, enabled: Bool, timeZone: TimeZone, place: String?) {
         center.removeAllPendingNotificationRequests()
         guard enabled else { return }

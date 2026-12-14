@@ -19,6 +19,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             snapshot(to: URL(fileURLWithPath: args[i + 1]), dark: args.contains("--dark"))
             return
         }
+        if args.contains("--test-notification") {
+            Task {
+                await store.notifier.sendTest()
+                try? await Task.sleep(for: .seconds(3))
+                exit(0)
+            }
+            return
+        }
 
         UNUserNotificationCenter.current().delegate = store.notifier
         let launchedAtLogin = Self.isLoginItemLaunch

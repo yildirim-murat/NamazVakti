@@ -117,6 +117,12 @@ Bildirimler macOS'a önümüzdeki 36 saat için önceden zamanlanır; uygulama m
 | "Bildirim izni kapalı" | *Bildirim ayarları* düğmesiyle NamazVakti için bildirimleri açın. |
 | "Vakitler alınamadı" | İnternet bağlantısını kontrol edin; 30 dk sonra otomatik ya da *Vakitleri şimdi güncelle* ile elle tekrar denenir. |
 
+Bildirimin nasıl göründüğünü denemek için test bildirimi göndermek:
+
+```bash
+~/Applications/NamazVakti.app/Contents/MacOS/NamazVakti --test-notification
+```
+
 Paneli PNG olarak kaydetmek (konum/bildirim başlatmaz):
 
 ```bash
@@ -129,6 +135,8 @@ Paneli PNG olarak kaydetmek (konum/bildirim başlatmaz):
 NamazVakti/
 ├── Package.swift
 ├── build.sh                    # derle + .app paketi (konum izni açıklamalarıyla) + kur + başlat
+├── Resources/AppIcon.icns      # uygulama ikonu (Finder ve bildirimlerde görünür)
+├── scripts/make-icon.swift     # ikonu çizen betik (hilal ve yıldızlar; SF Symbols kullanmaz)
 └── Sources/NamazVakti/
     ├── main.swift              # uygulama girişi (saf AppKit, pencere yok)
     ├── AppDelegate.swift       # menü çubuğu ikonu, geri sayım başlığı, panel

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import UserNotifications
 
@@ -10,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let popover = NSPopover()
     private var statusItem: NSStatusItem?
     private var ticker: Timer?
+    private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let args = CommandLine.arguments
@@ -41,12 +43,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         store.start()
 
-        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.updateTitle() }
+        startMinuteTicker()
+        // Veri/ayar değişince ve uykudan uyanınca hemen güncelle.
+        Publishers.Merge(store.objectWillChange, settings.objectWillChange)
+            .debounce(for: .milliseconds(200), scheduler: RunLoop.main)
+            .sink { [weak self] _ in self?.updateTitle() }
+            .store(in: &cancellables)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.startMinuteTicker() }
         }
-        RunLoop.main.add(timer, forMode: .common)
-        ticker = timer
-        updateTitle()
 
         if !launchedAtLogin {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.showPopover() }
@@ -58,6 +65,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
 
+    /// Vakitler tam dakikaya denk geldiği için kalan dakika yalnızca dakika başlarında değişir;
+    /// bu yüzden saniyelik değil, dakika başına hizalı bir zamanlayıcı yeterli.
+    private func startMinuteTicker() {
+        ticker?.invalidate()
+        let now = Date.now
+        let nextMinute = Calendar.current.nextDate(after: now, matching: DateComponents(second: 0), matchingPolicy: .nextTime)
+            ?? now.addingTimeInterval(60)
+        let timer = Timer(fire: nextMinute.addingTimeInterval(0.2), interval: 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateTitle() }
+        }
+        timer.tolerance = 0.5
+        RunLoop.main.add(timer, forMode: .common)
+        ticker = timer
+        updateTitle()
+    }
+
+    /// Menü çubuğu: normalde yalnızca ikon; eşik içinde ikonun yanında kalan dakika ("34").
     private func updateTitle() {
         guard let button = statusItem?.button else { return }
         let now = Date.now
@@ -65,7 +89,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let next = store.nextEvent(after: now, trackedOnly: true) {
             let remaining = next.date.timeIntervalSince(now)
             if remaining <= Double(settings.countdownMinutes) * 60 {
-                title = " \(next.prayer.dative) \(Fmt.countdown(remaining))"
+                let minutes = Int(remaining / 60)
+                title = minutes < 1 ? " <1" : " \(minutes)"
+                button.toolTip = "\(next.prayer.dative) \(Fmt.remaining(remaining))"
+            } else {
+                button.toolTip = "Namaz Vakti"
             }
         }
         if button.title != title { button.title = title }

@@ -5,31 +5,31 @@ import SwiftUI
 struct PrayerPanel: View {
     @EnvironmentObject private var store: PrayerStore
     @State private var showSettings = false
-    @State private var now = Date.now
-    private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         Group {
             if showSettings {
                 SettingsView { showSettings = false }
             } else {
-                main
+                // Dakika başlarında yeniden çizilir (saniyelik güncelleme yok).
+                TimelineView(.everyMinute) { context in
+                    main(now: context.date)
+                }
             }
         }
         .padding(14)
         .frame(width: 300)
         .fixedSize(horizontal: false, vertical: true)
-        .onReceive(clock) { now = $0 }
     }
 
-    private var main: some View {
+    private func main(now: Date) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Label(store.placeName ?? "Konum bekleniyor…", systemImage: store.isAutomatic ? "location.fill" : "mappin.and.ellipse")
                         .font(.headline)
                         .lineLimit(1)
-                    Text(dateLine)
+                    Text(dateLine(now))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -49,7 +49,7 @@ struct PrayerPanel: View {
                         Text("\(next.prayer.dative) kalan süre")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Text(Fmt.countdown(next.date.timeIntervalSince(now)))
+                        Text(Fmt.remaining(next.date.timeIntervalSince(now)))
                             .font(.system(size: 26, weight: .semibold, design: .rounded).monospacedDigit())
                     }
                     Spacer()
@@ -99,7 +99,7 @@ struct PrayerPanel: View {
         }
     }
 
-    private var dateLine: String {
+    private func dateLine(_ now: Date) -> String {
         let date = Fmt.longDate(now, store.timeZone)
         guard let hijri = store.day(for: now)?.hijri else { return date }
         return "\(date) · \(hijri)"

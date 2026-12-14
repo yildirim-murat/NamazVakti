@@ -58,11 +58,13 @@ enum Fmt {
         date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(locale))
     }
 
-    /// 42:15 veya 1:05:12
-    static func countdown(_ interval: TimeInterval) -> String {
-        let s = max(0, Int(interval))
-        let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
-        return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%02d:%02d", m, sec)
+    /// "1 sa 12 dk", "34 dk", "<1 dk" (dakika hassasiyeti)
+    static func remaining(_ interval: TimeInterval) -> String {
+        let minutes = max(0, Int(interval / 60))
+        if minutes < 1 { return "<1 dk" }
+        let h = minutes / 60, m = minutes % 60
+        if h == 0 { return "\(m) dk" }
+        return m == 0 ? "\(h) sa" : "\(h) sa \(m) dk"
     }
 
     static func dayKey(_ date: Date, _ timeZone: TimeZone) -> String {

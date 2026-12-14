@@ -3,7 +3,7 @@
 macOS menü çubuğunda namaz vakitlerini gösteren küçük bir uygulama.
 
 - Menü çubuğunda normalde yalnızca bir ikon (☾) görünür.
-- Bir vakte **ayarlanan süre** kala (varsayılan 60 dk) ikonun yanında geri sayım başlar: `İkindi'ye 42:15`
+- Bir vakte **ayarlanan süre** kala (varsayılan 60 dk) ikonun yanında kalan dakika görünür: `☾ 34` (son dakikada `<1`; üzerine gelince "İkindi'ye 34 dk"). Menü çubuğu saniyede değil, **dakika başlarında** güncellenir.
 - Vakte **ayarlanan süre** kala (varsayılan 15 dk) bildirim gelir.
 - İkona tıklayınca: konum, miladi/hicri tarih, sıradaki vakte kalan süre ve günün altı vakti.
 - Konum otomatik alınır (Konum Servisleri); izin yoksa ayarlardan yedek şehir seçilir.

@@ -1,9 +1,12 @@
-// Uygulama ikonunu çizer: `swift scripts/make-icon.swift <çıktı.png>` (1024×1024)
-// Hilal ve yıldızlar elle çizilir; SF Symbols kullanılmaz.
+// Uygulama ikonunu çizer (1024×1024). Hilal ve yıldızlar elle çizilir; SF Symbols kullanılmaz.
+//   swift scripts/make-icon.swift <çıktı.png>          → arka planlı tam ikon (eski .icns için)
+//   swift scripts/make-icon.swift <çıktı.png> --layer  → yalnızca ön katman (AppIcon.icon için)
+// Yeniden üretmek için: scripts/make-icon.sh
 import AppKit
 
 let size: CGFloat = 1024
 let output = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "icon.png"
+let layerOnly = CommandLine.arguments.contains("--layer")
 
 let rep = NSBitmapImageRep(
     bitmapDataPlanes: nil, pixelsWide: Int(size), pixelsHigh: Int(size),
@@ -23,6 +26,7 @@ func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
     )
 }
 
+if !layerOnly {
 // Arka plan: macOS ikon ızgarasına uygun yuvarlatılmış kare, gece mavisi gradyan.
 let tile = CGRect(x: 100, y: 100, width: 824, height: 824)
 let tilePath = CGPath(roundedRect: tile, cornerWidth: 185, cornerHeight: 185, transform: nil)
@@ -44,6 +48,12 @@ let background = CGGradient(
 )!
 ctx.drawLinearGradient(background, start: CGPoint(x: 512, y: 924), end: CGPoint(x: 512, y: 100), options: [])
 ctx.restoreGState()
+} else {
+    // AppIcon.icon tuvalinin tamamı karodur; ön katmanı karo ölçeğine büyüt.
+    ctx.translateBy(x: 512, y: 512)
+    ctx.scaleBy(x: 1024.0 / 824.0, y: 1024.0 / 824.0)
+    ctx.translateBy(x: -512, y: -512)
+}
 
 // Hilal: büyük daireden kaydırılmış bir daire çıkarılır.
 let moon = CGPath(ellipseIn: CGRect(x: 470 - 250, y: 490 - 250, width: 500, height: 500), transform: nil)

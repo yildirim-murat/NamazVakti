@@ -144,8 +144,13 @@ Paneli PNG olarak kaydetmek (konum/bildirim başlatmaz):
 NamazVakti/
 ├── Package.swift
 ├── build.sh                    # derle + .app paketi (konum izni açıklamalarıyla) + kur + başlat
-├── Resources/AppIcon.icns      # uygulama ikonu (Finder ve bildirimlerde görünür)
-├── scripts/make-icon.swift     # ikonu çizen betik (hilal ve yıldızlar; SF Symbols kullanmaz)
+├── Resources/
+│   ├── AppIcon.icon/           # ikon kaynağı (Icon Composer biçimi)
+│   ├── Assets.car              # derlenmiş yerel ikon (Finder ve bildirimlerde görünür)
+│   └── AppIcon.icns            # eski macOS sürümleri için yedek ikon
+├── scripts/
+│   ├── make-icon.swift         # hilal ve yıldızları çizen betik (SF Symbols kullanmaz)
+│   └── make-icon.sh            # ikonu yeniden üretir (tam Xcode / actool gerekir)
 └── Sources/NamazVakti/
     ├── main.swift              # uygulama girişi (saf AppKit, pencere yok)
     ├── AppDelegate.swift       # menü çubuğu ikonu, geri sayım başlığı, panel

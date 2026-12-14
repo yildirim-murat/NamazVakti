@@ -79,12 +79,15 @@ git pull
 ### Kaldırma
 
 ```bash
+APP=~/Applications/NamazVakti.app/Contents/MacOS/NamazVakti
 pkill -x NamazVakti
+"$APP" --login-item off          # "Oturum açılışında başlat" kaydını kaldır
+"$APP" --clear-notifications     # sıradaki bekleyen bildirimi sil
 rm -rf ~/Applications/NamazVakti.app ~/Library/Application\ Support/NamazVakti ~/Library/Logs/NamazVakti.log
-defaults delete com.muratyildirim.NamazVakti
+defaults delete io.github.yildirim-murat.NamazVakti
 ```
 
-"Oturum açılışında başlat" açıksa önce ayarlardan kapatın.
+Uygulama kimliği (bundle identifier) `io.github.yildirim-murat.NamazVakti`'dir; macOS izinleri, bildirim kayıtları ve ayarlar bu kimliğe bağlıdır.
 
 ## Ayarlar
 

@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 APP_NAME="NamazVakti"
-BUNDLE_ID="com.muratyildirim.NamazVakti"
+BUNDLE_ID="io.github.yildirim-murat.NamazVakti"
 DEST="$HOME/Applications/$APP_NAME.app"
 
 swift build -c release

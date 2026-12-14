@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import ServiceManagement
 import SwiftUI
 import UserNotifications
 
@@ -18,6 +19,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let i = args.firstIndex(of: "--snapshot"), args.indices.contains(i + 1) {
             snapshot(to: URL(fileURLWithPath: args[i + 1]), dark: args.contains("--dark"))
             return
+        }
+        // `NamazVakti --login-item on|off`: oturum açılışında başlatmayı terminalden aç/kapat (kaldırma öncesi için).
+        if let i = args.firstIndex(of: "--login-item"), args.indices.contains(i + 1) {
+            do {
+                if args[i + 1] == "on" {
+                    try SMAppService.mainApp.register()
+                } else {
+                    try SMAppService.mainApp.unregister()
+                }
+            } catch {
+                print("Hata: \(error.localizedDescription)")
+            }
+            print("Oturum açılışında başlat: \(SMAppService.mainApp.status == .enabled ? "açık" : "kapalı")")
+            exit(0)
         }
         if args.contains("--clear-notifications") {
             Task {

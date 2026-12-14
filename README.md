@@ -13,9 +13,9 @@ Vakitler [Aladhan](https://aladhan.com/) üzerinden şu ayarlarla alınır:
 | Ayar | Değer |
 |---|---|
 | Hesaplama yöntemi | Diyanet İşleri Başkanlığı (`method=13`) |
-| İkindi | Hanefi — gölge = 2 × boy (`school=1`) |
+| İkindi | Şafii / asr-ı evvel — gölge = 1 × boy (`school=0`), Diyanet takvimiyle aynı |
 
-> **Not:** Diyanet'in yayımladığı takvimde ikindi Şafii usulüyle (gölge = 1 × boy) hesaplanır; bu uygulamadaki ikindi vakti bu yüzden Diyanet takviminden yaklaşık 45 dk sonradır. Diğer vakitler Aladhan'ın Diyanet yöntemiyle hesaplanır ve resmi takvimden 1–2 dk farklı olabilir.
+> **Not:** Aladhan'ın Diyanet yöntemi yaklaşık bir hesaplamadır ("experimental"); vakitler resmi Diyanet takviminden 1–2 dk farklı olabilir. Hanefi ikindi (gölge = 2 × boy) istenirse `AladhanClient.school = 1` yapılır; bu durumda ikindi Diyanet takviminden ~35–45 dk sonra çıkar. Usul değişince diskteki eski veriler otomatik geçersiz sayılır ve bir kez yeniden alınır.
 
 Vakit eşlemesi: İmsak = `Fajr`, Güneş = `Sunrise`, Öğle = `Dhuhr`, İkindi = `Asr`, Akşam = `Maghrib`, Yatsı = `Isha`.
 

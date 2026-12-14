@@ -106,8 +106,8 @@ struct PrayerPanel: View {
     }
 
     private var dataInfo: String {
-        guard let month = store.currentMonth else { return "Diyanet · İkindi: Hanefi" }
-        return "Diyanet · İkindi: Hanefi\n\(Fmt.monthName(year: month.year, month: month.month)) vakitleri, \(Fmt.shortDateTime(month.fetchedAt))'de alındı"
+        guard let month = store.currentMonth else { return "Diyanet İşleri Başkanlığı" }
+        return "Diyanet İşleri Başkanlığı\n\(Fmt.monthName(year: month.year, month: month.month)) vakitleri, \(Fmt.shortDateTime(month.fetchedAt))'de alındı"
     }
 }
 

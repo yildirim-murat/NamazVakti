@@ -163,9 +163,7 @@ final class PrayerStore: ObservableObject {
         }
 
         for (year, month) in needed {
-            let cached = months.contains {
-                $0.year == year && $0.month == month && $0.coordinate.distance(to: coordinate) < Self.refetchDistance
-            }
+            let cached = months.contains { $0.year == year && $0.month == month && matches($0, coordinate) }
             if cached && !force { continue }
 
             let key = "\(year)-\(month)"
@@ -179,7 +177,7 @@ final class PrayerStore: ObservableObject {
                 months.append(fetched)
                 months = Array(
                     months
-                        .filter { $0.coordinate.distance(to: coordinate) < Self.refetchDistance }
+                        .filter { matches($0, coordinate) }
                         .sorted { ($0.year, $0.month) < ($1.year, $1.month) }
                         .suffix(3)
                 )
@@ -202,9 +200,14 @@ final class PrayerStore: ObservableObject {
 
     // MARK: - Sorgular
 
+    /// Güncel ayarlarla (konum + ikindi usulü) uyumlu kayıt mı?
+    private func matches(_ month: PrayerMonth, _ coordinate: Coordinate) -> Bool {
+        month.school == AladhanClient.school && month.coordinate.distance(to: coordinate) < Self.refetchDistance
+    }
+
     private var relevantMonths: [PrayerMonth] {
         guard let coordinate = activeCoordinate else { return months }
-        let near = months.filter { $0.coordinate.distance(to: coordinate) < Self.refetchDistance }
+        let near = months.filter { matches($0, coordinate) }
         return near.isEmpty ? months : near
     }
 

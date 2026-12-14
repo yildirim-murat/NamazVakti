@@ -86,6 +86,8 @@ struct PrayerMonth: Codable, Sendable {
     let year: Int
     let month: Int
     let coordinate: Coordinate
+    /// Aladhan ikindi usulü (0 = Şafii, 1 = Hanefi). Eski kayıtlarda yok → yeniden alınır.
+    let school: Int?
     let timezone: String
     let fetchedAt: Date
     let days: [PrayerDay]

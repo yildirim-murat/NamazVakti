@@ -1,10 +1,11 @@
 import Foundation
 
 /// Aladhan aylık takvim istemcisi. Tek istekte bütün ayın vakitlerini alır.
-/// Yöntem: Diyanet İşleri Başkanlığı (method=13), İkindi: Hanefi (school=1).
+/// Yöntem: Diyanet İşleri Başkanlığı (method=13), İkindi: Şafii / asr-ı evvel (school=0) —
+/// Diyanet'in yayımladığı ikindi vaktiyle aynıdır. (Hanefi için school=1.)
 enum AladhanClient {
     static let method = 13
-    static let school = 1
+    static let school = 0
 
     private struct Response: Decodable {
         let code: Int
@@ -88,6 +89,7 @@ enum AladhanClient {
             year: year,
             month: month,
             coordinate: coordinate,
+            school: school,
             timezone: timezone,
             fetchedAt: .now,
             days: days

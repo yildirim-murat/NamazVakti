@@ -1,0 +1,137 @@
+# NamazVakti
+
+macOS menü çubuğunda namaz vakitlerini gösteren küçük bir uygulama.
+
+- Menü çubuğunda normalde yalnızca bir ikon (☾) görünür.
+- Bir vakte **ayarlanan süre** kala (varsayılan 60 dk) ikonun yanında geri sayım başlar: `İkindi'ye 42:15`
+- Vakte **ayarlanan süre** kala (varsayılan 15 dk) bildirim gelir.
+- İkona tıklayınca: konum, miladi/hicri tarih, sıradaki vakte kalan süre ve günün altı vakti.
+- Konum otomatik alınır (Konum Servisleri); izin yoksa ayarlardan yedek şehir seçilir.
+
+Vakitler [Aladhan](https://aladhan.com/) üzerinden şu ayarlarla alınır:
+
+| Ayar | Değer |
+|---|---|
+| Hesaplama yöntemi | Diyanet İşleri Başkanlığı (`method=13`) |
+| İkindi | Hanefi — gölge = 2 × boy (`school=1`) |
+
+> **Not:** Diyanet'in yayımladığı takvimde ikindi Şafii usulüyle (gölge = 1 × boy) hesaplanır; bu uygulamadaki ikindi vakti bu yüzden Diyanet takviminden yaklaşık 45 dk sonradır. Diğer vakitler Aladhan'ın Diyanet yöntemiyle hesaplanır ve resmi takvimden 1–2 dk farklı olabilir.
+
+Vakit eşlemesi: İmsak = `Fajr`, Güneş = `Sunrise`, Öğle = `Dhuhr`, İkindi = `Asr`, Akşam = `Maghrib`, Yatsı = `Isha`.
+
+## Aladhan istek politikası
+
+Amaç mümkün olduğunca az istek atmak:
+
+- Bir ayın bütün vakitleri **tek istekte** alınır (`/v1/calendar/{yıl}/{ay}`) ve `~/Library/Application Support/NamazVakti/months.json` dosyasına kaydedilir.
+- Yeni istek yalnızca şu durumlarda atılır:
+  - O ayın verisi yoksa (ayda bir; ayın son günü bir sonraki ay da alınır),
+  - Konum, verinin alındığı noktadan **10 km'den fazla** uzaklaştıysa,
+  - Ayarlardaki **"Vakitleri şimdi güncelle"** düğmesine basılırsa.
+- Başarısız bir istek aynı ay için 30 dakika boyunca tekrarlanmaz.
+- Uygulamanın yeniden açılması, uykudan uyanma veya gün dönümü istek atmaz (veri diskte varsa).
+
+Atılan her istek günlüğe yazılır:
+
+```bash
+cat ~/Library/Logs/NamazVakti.log
+```
+
+Konum adı (ör. "Fatih, İstanbul") ve şehir araması Apple'ın kendi servisleriyle yapılır; Aladhan'a istek sayılmaz.
+
+## Gereksinimler
+
+- macOS 14 (Sonoma) veya üstü
+- Xcode veya Xcode Command Line Tools (Swift 5.10+) — `xcode-select --install`
+
+## Kurulum
+
+```bash
+git clone https://github.com/yildirim-murat/NamazVakti.git
+cd NamazVakti
+./build.sh
+```
+
+`build.sh` derler, `build/NamazVakti.app` paketini oluşturur (Dock'ta görünmeyen menü çubuğu uygulaması), ad-hoc imzalar, `~/Applications/NamazVakti.app` olarak kurar ve başlatır.
+
+İlk açılışta macOS iki izin ister:
+
+1. **Konum** — vakitlerin bulunduğunuz yere göre hesaplanması için. Vermezseniz ayarlardan yedek şehir seçin.
+2. **Bildirimler** — vakit yaklaşınca uyarı için.
+
+İzinleri sonradan *Sistem Ayarları → Gizlilik ve Güvenlik → Konum Servisleri* ve *Sistem Ayarları → Bildirimler* altından değiştirebilirsiniz.
+
+> Uygulama ad-hoc imzalı olduğundan, `./build.sh` ile yeniden derlemeden sonra macOS izinleri tekrar sorabilir.
+
+### Güncelleme
+
+```bash
+git pull
+./build.sh
+```
+
+### Kaldırma
+
+```bash
+pkill -x NamazVakti
+rm -rf ~/Applications/NamazVakti.app ~/Library/Application\ Support/NamazVakti ~/Library/Logs/NamazVakti.log
+defaults delete com.muratyildirim.NamazVakti
+```
+
+"Oturum açılışında başlat" açıksa önce ayarlardan kapatın.
+
+## Ayarlar
+
+Paneldeki ⚙︎ simgesinden:
+
+| Ayar | Varsayılan | Açıklama |
+|---|---|---|
+| Geri sayım | 60 dk | Vakte bu kadar kala menü çubuğunda geri sayım görünür |
+| Bildirim gönder | Açık | |
+| Bildirim zamanı | 15 dk | Vakte bu kadar kala bildirim gelir |
+| Kullanılan vakitler | Altısı da | Geri sayım ve bildirimde dikkate alınan vakitler (ör. Güneş kapatılabilir). Kapalı vakitler listede 🔕 ile görünür |
+| Otomatik konum | Açık | Kapalıysa veya izin yoksa yedek şehir kullanılır |
+| Yedek şehir / ilçe | — | Örn. "Kadıköy, İstanbul" |
+| Oturum açılışında başlat | Kapalı | |
+
+Bildirimler macOS'a önümüzdeki 36 saat için önceden zamanlanır; uygulama meşgul ya da Mac uykudan yeni uyanmış olsa da zamanında gelir. Ayarlar, konum veya veri değiştiğinde yeniden zamanlanır.
+
+## Davranış
+
+- **Uygulama simgesine tıklama** (Finder/Launchpad): pencere açılmaz, menü çubuğundaki panel açılır.
+- **Oturum açılışında başlatıldığında** panel açılmadan sessizce başlar.
+- **Konum takibi**: Konum Servisleri'nin düşük enerjili "önemli konum değişikliği" izlemesi kullanılır; ayrıca Mac uykudan uyanınca konum bir kez yenilenir.
+
+## Sorun giderme
+
+| Durum | Çözüm |
+|---|---|
+| "Konum bekleniyor…" | Konum izni verildi mi kontrol edin veya ayarlardan yedek şehir seçin. |
+| "Konum izni yok; yedek şehir kullanılıyor" | *Konum ayarları* düğmesiyle izni açın. |
+| "Bildirim izni kapalı" | *Bildirim ayarları* düğmesiyle NamazVakti için bildirimleri açın. |
+| "Vakitler alınamadı" | İnternet bağlantısını kontrol edin; 30 dk sonra otomatik ya da *Vakitleri şimdi güncelle* ile elle tekrar denenir. |
+
+Paneli PNG olarak kaydetmek (konum/bildirim başlatmaz):
+
+```bash
+~/Applications/NamazVakti.app/Contents/MacOS/NamazVakti --snapshot panel.png --dark
+```
+
+## Proje yapısı
+
+```
+NamazVakti/
+├── Package.swift
+├── build.sh                    # derle + .app paketi (konum izni açıklamalarıyla) + kur + başlat
+└── Sources/NamazVakti/
+    ├── main.swift              # uygulama girişi (saf AppKit, pencere yok)
+    ├── AppDelegate.swift       # menü çubuğu ikonu, geri sayım başlığı, panel
+    ├── PrayerStore.swift       # veri, önbellek, istek politikası, sıradaki vakit, bildirim zamanlama
+    ├── AladhanClient.swift     # Aladhan aylık takvim istemcisi
+    ├── Location.swift          # Konum Servisleri ve Apple coğrafi kodlama
+    ├── Notifier.swift          # bildirim izni ve zamanlama
+    ├── Settings.swift          # kullanıcı ayarları (UserDefaults)
+    ├── Models.swift            # vakit, gün, ay, koordinat modelleri
+    ├── Views.swift             # SwiftUI panel ve ayarlar
+    └── Helpers.swift           # günlük, tarih/saat biçimlendirme
+```
